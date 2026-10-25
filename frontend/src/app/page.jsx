@@ -3,36 +3,40 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#eef7ff] text-[#17324d]">
+    <main className="min-h-screen bg-[#F5F3FF] text-[#1E1B4B]">
 
       {/* ================= NAVBAR ================= */}
       <nav className="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between">
 
         <Link href="/" className="flex items-center gap-2.5">
-
-          <div className="w-8 h-8 rounded-lg bg-[#3f8fc9] text-white flex items-center justify-center font-bold text-sm shadow-[0_6px_15px_rgba(63,143,201,0.25)]">
+          <div className="w-8 h-8 rounded-lg bg-[#3730A3] text-[#E0E7FF] flex items-center justify-center font-bold text-sm shadow-sm">
             P
           </div>
 
-          <span className="font-semibold tracking-tight text-[#17324d]">
+          <span className="font-semibold tracking-tight text-[#1E1B4B]">
             promptly
           </span>
 
         </Link>
 
-
-        <div className="hidden md:flex items-center gap-8 text-sm text-[#5f7890]">
-
+        <div className="hidden md:flex items-center gap-8 text-sm text-[#6B7280]">
           <a
             href="#features"
-            className="hover:text-[#3f8fc9] transition"
+            className="hover:text-[#4F46E5] transition"
           >
             Features
           </a>
 
           <a
+            href="/browse-chapter"
+            className="hover:text-[#4F46E5] transition"
+          >
+            Get Started
+          </a>
+
+          <a
             href="#how"
-            className="hover:text-[#3f8fc9] transition"
+            className="hover:text-[#4F46E5] transition"
           >
             How it works
           </a>
@@ -44,14 +48,14 @@ export default function HomePage() {
 
           <Link
             href="/login"
-            className="text-sm text-[#5f7890] hover:text-[#3f8fc9] transition"
+            className="text-sm text-[#4B5563] hover:text-[#4F46E5] transition"
           >
             Log in
           </Link>
 
           <Link
-            href="/signup"
-            className="bg-[#4d96d2] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#3685c0] transition shadow-[0_8px_20px_rgba(77,150,210,0.22)]"
+            href="/Signup"
+            className="bg-[#4F46E5] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#3730A3] transition shadow-sm"
           >
             Get started
           </Link>
@@ -67,10 +71,9 @@ export default function HomePage() {
         <div className="max-w-3xl">
 
           <div className="flex items-center gap-2 mb-7">
+            <span className="w-2 h-2 rounded-full bg-[#4F46E5] shadow-[0_0_10px_rgba(79,70,229,0.45)]" />
 
-            <span className="w-2 h-2 rounded-full bg-[#4d96d2] shadow-[0_0_10px_rgba(77,150,210,0.45)]" />
-
-            <span className="text-xs font-medium text-[#5f7890]">
+            <span className="text-xs font-medium text-[#6B7280]">
               Prompt engineering workspace
             </span>
 
@@ -81,16 +84,13 @@ export default function HomePage() {
 
             Better prompts.
             <br />
-
-            <span className="text-[#3f8fc9]">
+            <span className="text-[#4F46E5]">
               Better results.
             </span>
 
           </h1>
 
-
-          <p className="mt-7 max-w-xl text-base sm:text-lg leading-7 text-[#5f7890]">
-
+          <p className="mt-7 max-w-xl text-base sm:text-lg leading-7 text-[#6B7280]">
             Create, test and improve your AI prompts in one simple
             workspace. Turn rough ideas into instructions that actually work.
 
@@ -101,14 +101,14 @@ export default function HomePage() {
 
             <Link
               href="/signup"
-              className="bg-[#4d96d2] text-white px-6 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3685c0] transition shadow-[0_12px_28px_rgba(77,150,210,0.24)]"
+              className="bg-[#4F46E5] text-white px-6 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3730A3] transition shadow-[0_8px_25px_rgba(79,70,229,0.18)]"
             >
               Start building →
             </Link>
 
             <Link
               href="/login"
-              className="px-6 py-3.5 rounded-xl border border-[#bfd8e9] bg-[#ffffff] text-[#52718a] text-sm font-medium hover:bg-[#e5f4ff] hover:text-[#3f8fc9] hover:border-[#9fc8e2] transition"
+              className="px-6 py-3.5 rounded-xl border border-[#C7D2FE] text-sm font-medium text-[#3730A3] hover:bg-[#EDE9FE] hover:border-[#A5B4FC] transition"
             >
               Sign in
             </Link>
@@ -121,20 +121,18 @@ export default function HomePage() {
         {/* ================= PROMPT PLAYGROUND PREVIEW ================= */}
         <div className="mt-20 max-w-5xl mx-auto">
 
-          <div className="rounded-2xl border border-[#cfe2ef] bg-white shadow-[0_25px_70px_rgba(48,105,145,0.13)] overflow-hidden">
+          <div className="rounded-2xl border border-[#DDD6FE] bg-white shadow-[0_25px_70px_rgba(79,70,229,0.08)] overflow-hidden">
 
-            {/* TOP BAR */}
-            <div className="h-12 border-b border-[#dcebf5] px-5 flex items-center justify-between bg-[#f8fcff]">
+            {/* TOP */}
+            <div className="h-12 border-b border-[#E5E7EB] px-5 flex items-center justify-between">
 
               <div className="flex gap-1.5">
-
-                <span className="w-2 h-2 rounded-full bg-[#b8d5e8]" />
-                <span className="w-2 h-2 rounded-full bg-[#b8d5e8]" />
-                <span className="w-2 h-2 rounded-full bg-[#b8d5e8]" />
-
+                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
+                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
+                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
               </div>
 
-              <span className="text-[10px] tracking-[2px] text-[#7892a8] uppercase">
+              <span className="text-[10px] tracking-[2px] text-[#9CA3AF] uppercase">
                 Prompt playground
               </span>
 
@@ -144,26 +142,20 @@ export default function HomePage() {
             {/* CONTENT */}
             <div className="grid md:grid-cols-2">
 
-              {/* PROMPT SIDE */}
-              <div className="p-7 md:p-10 border-b md:border-b-0 md:border-r border-[#dcebf5] bg-white">
+              <div className="p-7 md:p-10 border-b md:border-b-0 md:border-r border-[#E5E7EB]">
 
-                <p className="text-[10px] uppercase tracking-[2px] text-[#3f8fc9] font-semibold mb-5">
+                <p className="text-[10px] uppercase tracking-[2px] text-[#4F46E5] font-semibold mb-5">
                   Your prompt
                 </p>
 
-                <p className="font-mono text-sm leading-7 text-[#45627a]">
-
+                <p className="font-mono text-sm leading-7 text-[#374151]">
                   Act as a product strategist.
-
                   <br />
                   <br />
-
                   Analyze this product idea and identify
                   three opportunities for improvement.
-
                   <br />
                   <br />
-
                   Keep the response concise and actionable.
 
                 </p>
@@ -171,33 +163,27 @@ export default function HomePage() {
               </div>
 
 
-              {/* OUTPUT SIDE */}
-              <div className="p-7 md:p-10 bg-[#f3faff]">
+              <div className="p-7 md:p-10 bg-[#F5F3FF]">
 
                 <div className="flex justify-between items-center mb-5">
 
-                  <p className="text-[10px] uppercase tracking-[2px] text-[#3f8fc9] font-semibold">
+                  <p className="text-[10px] uppercase tracking-[2px] text-[#4F46E5] font-semibold">
                     Output
                   </p>
 
-                  <span className="text-[10px] px-2 py-1 rounded-md bg-[#e1f2fc] text-[#3f8fc9] font-semibold border border-[#cde7f6]">
+                  <span className="text-[10px] px-2.5 py-1 rounded-md bg-[#E0E7FF] text-[#3730A3] font-medium">
                     94 score
                   </span>
 
                 </div>
 
-                <p className="text-sm leading-7 text-[#5f7890]">
-
+                <p className="text-sm leading-7 text-[#4B5563]">
                   01 — Simplify the onboarding experience.
-
                   <br />
                   <br />
-
                   02 — Introduce personalized recommendations.
-
                   <br />
                   <br />
-
                   03 — Create a stronger feedback loop.
 
                 </p>
@@ -216,19 +202,18 @@ export default function HomePage() {
       {/* ================= FEATURES ================= */}
       <section
         id="features"
-        className="border-t border-[#d2e4ef] bg-[#ffffff]"
+        className="border-t border-[#E0E7FF] bg-white"
       >
 
         <div className="max-w-6xl mx-auto px-6 py-24">
 
           <div className="max-w-xl mb-14">
 
-            <p className="text-xs font-semibold text-[#3f8fc9] mb-3">
+            <p className="text-xs font-semibold text-[#4F46E5] mb-3">
               WHY PROMPTLY
             </p>
 
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-2px] text-[#17324d]">
-
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-2px] text-[#1E1B4B]">
               Everything you need to
               <br />
               work better with AI.
@@ -242,16 +227,15 @@ export default function HomePage() {
 
             {/* BUILD */}
             <div>
-
-              <span className="text-xs text-[#3f8fc9] font-semibold">
+              <span className="text-xs text-[#4F46E5] font-semibold">
                 01
               </span>
 
-              <h3 className="mt-5 text-lg font-semibold text-[#17324d]">
+              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
                 Build
               </h3>
 
-              <p className="mt-3 text-sm leading-6 text-[#688198]">
+              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
                 Create structured prompts with clear instructions,
                 context and desired outputs.
               </p>
@@ -261,16 +245,15 @@ export default function HomePage() {
 
             {/* EXPERIMENT */}
             <div>
-
-              <span className="text-xs text-[#3f8fc9] font-semibold">
+              <span className="text-xs text-[#4F46E5] font-semibold">
                 02
               </span>
 
-              <h3 className="mt-5 text-lg font-semibold text-[#17324d]">
+              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
                 Experiment
               </h3>
 
-              <p className="mt-3 text-sm leading-6 text-[#688198]">
+              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
                 Test different instructions and compare how small
                 changes affect your results.
               </p>
@@ -280,16 +263,15 @@ export default function HomePage() {
 
             {/* IMPROVE */}
             <div>
-
-              <span className="text-xs text-[#3f8fc9] font-semibold">
+              <span className="text-xs text-[#4F46E5] font-semibold">
                 03
               </span>
 
-              <h3 className="mt-5 text-lg font-semibold text-[#17324d]">
+              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
                 Improve
               </h3>
 
-              <p className="mt-3 text-sm leading-6 text-[#688198]">
+              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
                 Save your best prompts and build a reusable library
                 for future projects.
               </p>
@@ -306,7 +288,7 @@ export default function HomePage() {
       {/* ================= HOW IT WORKS ================= */}
       <section
         id="how"
-        className="bg-[#eaf6ff] border-t border-[#d2e4ef]"
+        className="bg-[#F5F3FF] border-t border-[#E0E7FF]"
       >
 
         <div className="max-w-6xl mx-auto px-6 py-24">
@@ -316,20 +298,18 @@ export default function HomePage() {
             {/* LEFT */}
             <div>
 
-              <p className="text-xs font-semibold text-[#3f8fc9] mb-4">
+              <p className="text-xs font-semibold text-[#4F46E5] mb-4">
                 SIMPLE WORKFLOW
               </p>
 
-              <h2 className="text-4xl font-semibold tracking-[-2px] leading-tight text-[#17324d]">
-
+              <h2 className="text-4xl font-semibold tracking-[-2px] leading-tight text-[#1E1B4B]">
                 From idea
                 <br />
                 to better output.
 
               </h2>
 
-              <p className="mt-5 text-sm leading-6 text-[#5f7890] max-w-md">
-
+              <p className="mt-5 text-sm leading-6 text-[#6B7280] max-w-md">
                 No complicated setup. Just write your idea,
                 experiment with it and keep what works.
 
@@ -350,18 +330,18 @@ export default function HomePage() {
 
                 <div
                   key={number}
-                  className="flex items-center gap-6 py-5 border-b border-[#c5dce9] hover:border-[#7fb4d7] transition"
+                  className="flex items-center gap-6 py-5 border-b border-[#DDD6FE] group"
                 >
 
-                  <span className="text-xs text-[#3f8fc9] font-semibold">
+                  <span className="text-xs text-[#4F46E5] font-semibold">
                     {number}
                   </span>
 
-                  <span className="text-lg font-medium text-[#29465f]">
+                  <span className="text-lg font-medium text-[#1E1B4B] group-hover:text-[#4F46E5] transition">
                     {text}
                   </span>
 
-                  <span className="ml-auto text-[#7f9ab0]">
+                  <span className="ml-auto text-[#A5B4FC] group-hover:text-[#4F46E5] transition">
                     →
                   </span>
 
@@ -378,28 +358,27 @@ export default function HomePage() {
       </section>
 
 
-      {/* ================= CTA ================= */}
-      <section className="px-6 py-24 bg-white border-t border-[#d2e4ef]">
+      {/* CTA */}
+      <section className="px-6 py-24 bg-white border-t border-[#E0E7FF]">
 
         <div className="max-w-4xl mx-auto text-center">
 
-          <p className="text-xs font-semibold text-[#3f8fc9] mb-4">
+          <p className="text-xs font-semibold text-[#4F46E5] mb-4">
             READY?
           </p>
 
-          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-3px] text-[#17324d]">
-
+          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-3px] text-[#1E1B4B]">
             Start building better prompts.
 
           </h2>
 
-          <p className="mt-5 text-sm text-[#688198]">
+          <p className="mt-5 text-sm text-[#6B7280]">
             Your AI workflow deserves better instructions.
           </p>
 
           <Link
             href="/signup"
-            className="inline-block mt-8 bg-[#4d96d2] text-white px-7 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3685c0] transition shadow-[0_12px_28px_rgba(77,150,210,0.24)]"
+            className="inline-block mt-8 bg-[#4F46E5] text-white px-7 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3730A3] transition shadow-[0_8px_25px_rgba(79,70,229,0.18)]"
           >
             Create your workspace →
           </Link>
@@ -409,24 +388,24 @@ export default function HomePage() {
       </section>
 
 
-      {/* ================= FOOTER ================= */}
-      <footer className="border-t border-[#d2e4ef] bg-[#eaf6ff]">
+      {/* FOOTER */}
+      <footer className="border-t border-[#E0E7FF] bg-[#F5F3FF]">
 
         <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
 
           <div className="flex items-center gap-2">
 
-            <div className="w-7 h-7 rounded-md bg-[#3f8fc9] text-white flex items-center justify-center text-xs font-bold shadow-[0_5px_12px_rgba(63,143,201,0.20)]">
+            <div className="w-7 h-7 rounded-md bg-[#3730A3] text-[#E0E7FF] flex items-center justify-center text-xs font-bold">
               P
             </div>
 
-            <span className="text-sm font-semibold text-[#17324d]">
+            <span className="text-sm font-semibold text-[#1E1B4B]">
               promptly
             </span>
 
           </div>
 
-          <p className="text-xs text-[#7892a8]">
+          <p className="text-xs text-[#9CA3AF]">
             Prompt Engineering Playground
           </p>
 
@@ -437,4 +416,3 @@ export default function HomePage() {
     </main>
   );
 }
-

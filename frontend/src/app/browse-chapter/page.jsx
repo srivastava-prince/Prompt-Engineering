@@ -1,7 +1,9 @@
+
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import "./BrowseChapter.css";
 
 const chapters = [
   {
@@ -67,6 +69,8 @@ const chapters = [
 ];
 
 export default function BrowseChapter() {
+  // Router: chapter ke lesson page par jaane ke liye
+  const router = useRouter();
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -161,6 +165,24 @@ export default function BrowseChapter() {
 
         </div>
 
+        <nav>
+          <a href="/">Home</a>
+
+          <a href="/browse-chapter" className="active-link">
+            Chapters
+          </a>
+
+          <a href="/playground">Playground</a>
+        </nav>
+
+        <button
+          type="button"
+          className="profile-btn"
+          onClick={() => router.push("/login")}
+        >
+         
+      
+        </button>
       </header>
 
 
@@ -251,6 +273,20 @@ export default function BrowseChapter() {
 
         </div>
 
+        <div className="hero-decoration">
+          <div className="circle circle-one"></div>
+          <div className="circle circle-two"></div>
+
+          <div className="floating-card">
+            
+
+           
+
+            <div className="progress-line">
+              <div></div>
+            </div>
+          </div>
+        </div>
       </section>
 
 
@@ -390,15 +426,14 @@ export default function BrowseChapter() {
 
               </div>
 
-
-              <Link
-                href={`/playground/${chapter.id}`}
-                className="mt-6 w-full h-11 rounded-xl bg-[#4d96d2] text-white text-xs font-semibold flex items-center justify-center gap-2 hover:bg-[#3988c8] transition"
+              <button
+                type="button"
+                className="start-btn"
+                onClick={() => router.push(`/chapter/${chapter.id}`)}
               >
-                Start Chapter
-                <span>→</span>
-              </Link>
-
+                <span>Start Chapter</span>
+                <b>→</b>
+              </button>
             </article>
 
           ))}
