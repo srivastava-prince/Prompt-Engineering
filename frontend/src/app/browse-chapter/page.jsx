@@ -117,8 +117,6 @@ export default function BrowseChapter() {
           <a href="/browse-chapter" className="active-link">
             Chapters
           </a>
-
-          <a href="/playground">Playground</a>
         </nav>
 
         <button
