@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import ChapterPlayground from "@/components/ChapterPlayground";
 import ChapterAssessment from "@/components/ChapterAssessment";
+import PromptLabIcon from "@/components/PromptLabIcon";
 import { chapterAssessments } from "@/data/chapterAssessments";
+import { fetchProfile, saveChapterProgress } from "@/lib/auth";
 import "./ChapterLesson.css";
 
 const lessons = {
@@ -292,15 +295,29 @@ const lessons = {
   },
 };
 
-function ChapterLessonContent({ id, lesson }) {
+function ChapterLessonContent({ id, lesson, initialUser }) {
   const router = useRouter();
-  const [completed, setCompleted] = useState(false);
-  const [assessmentPassed, setAssessmentPassed] = useState(false);
+  const initialEntry = (initialUser?.progress || []).find(
+    (entry) => entry.chapterId === id
+  );
+
+  const [completed, setCompleted] = useState(Boolean(initialEntry?.completed));
+  const [assessmentPassed, setAssessmentPassed] = useState(
+    Boolean(initialEntry?.passed)
+  );
+  const [savedEntry, setSavedEntry] = useState(initialEntry || null);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [userStats, setUserStats] = useState({
+    rank: initialUser?.rank || 1,
+    totalPoints: initialUser?.totalPoints || 0,
+  });
+
   const [prompt, setPrompt] = useState(lesson.example.good);
   const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
   const [drawerWidth, setDrawerWidth] = useState(460);
   const [isResizing, setIsResizing] = useState(false);
   const playgroundInputRef = useRef(null);
+  const saveTimerRef = useRef(null);
 
   // Open the right playground sidebar if navigated via #playground hash
   useEffect(() => {
@@ -347,10 +364,66 @@ function ChapterLessonContent({ id, lesson }) {
     setIsPlaygroundOpen(false);
   }, []);
 
+  const showSaveToast = useCallback((message) => {
+    setSaveMessage(message);
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => setSaveMessage(""), 2800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  const persistProgress = useCallback(
+    async (payload, successMsg = "Saved to profile ✓") => {
+      try {
+        const result = await saveChapterProgress({
+          chapterId: id,
+          ...payload,
+        });
+
+        if (result.unauthorized) {
+          router.replace(`/login?next=/chapter/${id}`);
+          return;
+        }
+
+        if (result.user) {
+          setUserStats({
+            rank: result.user.rank || 1,
+            totalPoints: result.user.totalPoints || 0,
+          });
+          const updatedEntry = (result.user.progress || []).find(
+            (item) => item.chapterId === id
+          );
+          if (updatedEntry) {
+            setSavedEntry(updatedEntry);
+            setCompleted(Boolean(updatedEntry.completed));
+            setAssessmentPassed(Boolean(updatedEntry.passed));
+          }
+          showSaveToast(successMsg);
+        }
+      } catch {
+        showSaveToast("Could not sync progress");
+      }
+    },
+    [id, router, showSaveToast]
+  );
+
   const handleAssessmentPass = useCallback(() => {
     setAssessmentPassed(true);
     setCompleted(true);
   }, []);
+
+  const handleToggleComplete = () => {
+    const nextCompleted = !completed;
+    setCompleted(nextCompleted);
+    persistProgress(
+      { completed: nextCompleted },
+      nextCompleted ? "Chapter completed & saved ✓" : "Chapter status updated"
+    );
+  };
 
   const chapterAssessment = chapterAssessments[id] || {
     practical: [],
@@ -366,11 +439,18 @@ function ChapterLessonContent({ id, lesson }) {
     >
       <div className="lesson-content-shell">
         <header className="lesson-navbar">
-          <a href="/browse-chapter" className="lesson-brand">
-            <span>✦</span> promptly
-          </a>
+          <Link href="/browse-chapter" className="lesson-brand">
+            <span><PromptLabIcon /></span> promptly
+          </Link>
 
           <div className="lesson-nav-actions">
+            <Link href="/leaderboard" className="nav-sub-link">
+              Leaderboard
+            </Link>
+            <Link href="/profile" className="nav-sub-link">
+              Profile (#{userStats.rank})
+            </Link>
+
             <button
               type="button"
               className={`nav-playground-toggle ${
@@ -379,7 +459,7 @@ function ChapterLessonContent({ id, lesson }) {
               onClick={() => setIsPlaygroundOpen((open) => !open)}
               aria-expanded={isPlaygroundOpen}
             >
-              <span>✦</span> {isPlaygroundOpen ? "Hide Playground" : "Playground"}
+              <span><PromptLabIcon /></span> {isPlaygroundOpen ? "Hide Playground" : "Playground"}
             </button>
 
             <button
@@ -416,7 +496,7 @@ function ChapterLessonContent({ id, lesson }) {
               ✎ {chapterAssessment.practical.length} practical +{" "}
               {chapterAssessment.mcqs.length} MCQs
             </span>
-            <span>✦ Interactive sidebar playground</span>
+            <span><PromptLabIcon /> Interactive sidebar playground</span>
           </div>
         </section>
 
@@ -443,7 +523,7 @@ function ChapterLessonContent({ id, lesson }) {
               }`}
               onClick={() => setIsPlaygroundOpen((open) => !open)}
             >
-              <span>✦</span>
+              <span><PromptLabIcon /></span>
               {isPlaygroundOpen ? "Close Playground" : "Open Playground"}
             </button>
 
@@ -458,7 +538,7 @@ function ChapterLessonContent({ id, lesson }) {
 
           <article className="lesson-body">
             <div className="lesson-welcome">
-              <span>✦</span>
+              <span><PromptLabIcon /></span>
               <div>
                 <strong>Welcome to Chapter {id}</strong>
                 <p>
@@ -543,7 +623,7 @@ function ChapterLessonContent({ id, lesson }) {
                     openPlaygroundWithPrompt(lesson.exercisePrompt)
                   }
                 >
-                  ✦ Try Exercise in Playground ↗
+                  <PromptLabIcon /> Try Exercise in Playground ↗
                 </button>
                 <span className="exercise-hint">
                   Opens in the resizable right sidebar alongside this chapter.
@@ -557,8 +637,10 @@ function ChapterLessonContent({ id, lesson }) {
                   {completed ? "Chapter completed!" : "Finished this chapter?"}
                 </h3>
                 <p>
-                  {completed
-                    ? "You can revisit this lesson whenever you like."
+                  {saveMessage
+                    ? saveMessage
+                    : completed
+                    ? "Progress saved to your profile and leaderboard."
                     : "Mark this chapter complete when you finish the lesson."}
                 </p>
               </div>
@@ -567,7 +649,7 @@ function ChapterLessonContent({ id, lesson }) {
                 className={
                   completed ? "finish-button completed" : "finish-button"
                 }
-                onClick={() => setCompleted(!completed)}
+                onClick={handleToggleComplete}
               >
                 {completed ? "✓ Completed" : "Mark Complete"}
               </button>
@@ -630,6 +712,10 @@ function ChapterLessonContent({ id, lesson }) {
               chapterId={id}
               chapterTitle={lesson.title}
               assessment={chapterAssessment}
+              savedProgress={savedEntry}
+              onProgressSave={(payload) =>
+                persistProgress(payload, "Assessment score saved to profile ✓")
+              }
               onPass={handleAssessmentPass}
               onOpenPlayground={openPlaygroundWithPrompt}
             />
@@ -637,7 +723,7 @@ function ChapterLessonContent({ id, lesson }) {
         </section>
 
         <footer className="lesson-footer">
-          <strong>✦ promptly</strong>
+          <strong><PromptLabIcon /> promptly</strong>
           <span>Learn. Experiment. Improve.</span>
         </footer>
       </div>
@@ -666,6 +752,40 @@ export default function ChapterLesson() {
   const id = String(params.id || "").padStart(2, "0");
   const lesson = lessons[id];
 
+  const [authChecking, setAuthChecking] = useState(true);
+  const [user, setUser] = useState(null);
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const verifySession = async () => {
+      try {
+        const result = await fetchProfile();
+        if (!active) return;
+
+        if (result.unauthorized || !result.user) {
+          router.replace(`/login?next=/chapter/${id}`);
+          return;
+        }
+
+        setUser(result.user);
+      } catch (err) {
+        if (!active) return;
+        setAuthError(
+          err.message || "Could not verify your session. Check your backend."
+        );
+      } finally {
+        if (active) setAuthChecking(false);
+      }
+    };
+
+    verifySession();
+    return () => {
+      active = false;
+    };
+  }, [id, router]);
+
   if (!lesson) {
     return (
       <main className="lesson-not-found">
@@ -678,5 +798,26 @@ export default function ChapterLesson() {
     );
   }
 
-  return <ChapterLessonContent key={id} id={id} lesson={lesson} />;
+  if (authChecking) {
+    return (
+      <main className="lesson-not-found">
+        <h1>Checking your session...</h1>
+        <p>Please wait while we verify your login and load your progress.</p>
+      </main>
+    );
+  }
+
+  if (authError && !user) {
+    return (
+      <main className="lesson-not-found">
+        <h1>Unable to open chapter</h1>
+        <p>{authError}</p>
+        <button onClick={() => router.replace(`/login?next=/chapter/${id}`)}>
+          Go to Login
+        </button>
+      </main>
+    );
+  }
+
+  return <ChapterLessonContent key={id} id={id} lesson={lesson} initialUser={user} />;
 }
