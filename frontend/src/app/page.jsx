@@ -1,418 +1,344 @@
+"use client";
 
 import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#F5F3FF] text-[#1E1B4B]">
+    <>
+      <main className="home">
+        <div className="glow glow1" />
+        <div className="glow glow2" />
 
-      {/* ================= NAVBAR ================= */}
-      <nav className="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between">
-
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#3730A3] text-[#E0E7FF] flex items-center justify-center font-bold text-sm shadow-sm">
-            P
-          </div>
-
-          <span className="font-semibold tracking-tight text-[#1E1B4B]">
-            promptly
-          </span>
-
-        </Link>
-
-        <div className="hidden md:flex items-center gap-8 text-sm text-[#6B7280]">
-          <a
-            href="#features"
-            className="hover:text-[#4F46E5] transition"
-          >
-            Features
-          </a>
-
-          <a
-            href="/browse-chapter"
-            className="hover:text-[#4F46E5] transition"
-          >
-            Get Started
-          </a>
-
-          <a
-            href="#how"
-            className="hover:text-[#4F46E5] transition"
-          >
-            How it works
-          </a>
-
-        </div>
-
-
-        <div className="flex items-center gap-3">
-
-          <Link
-            href="/login"
-            className="text-sm text-[#4B5563] hover:text-[#4F46E5] transition"
-          >
-            Log in
+        {/* NAVBAR */}
+        <header className="navbar">
+          <Link href="/" className="logo">
+            <span className="logo-icon">✦</span>
+            Promptly<span className="logo-dot">.</span>
           </Link>
 
-          <Link
-            href="/Signup"
-            className="bg-[#4F46E5] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#3730A3] transition shadow-sm"
-          >
-            Get started
-          </Link>
+          <nav className="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how">How it works</a>
+            <Link href="/browse-chapter">Chapters</Link>
+          </nav>
 
-        </div>
-
-      </nav>
-
-
-      {/* ================= HERO SECTION ================= */}
-      <section className="max-w-6xl mx-auto px-6 pt-24 pb-28">
-
-        <div className="max-w-3xl">
-
-          <div className="flex items-center gap-2 mb-7">
-            <span className="w-2 h-2 rounded-full bg-[#4F46E5] shadow-[0_0_10px_rgba(79,70,229,0.45)]" />
-
-            <span className="text-xs font-medium text-[#6B7280]">
-              Prompt engineering workspace
-            </span>
-
-          </div>
-
-
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-[-4px] leading-[0.95] text-[#17324d]">
-
-            Better prompts.
-            <br />
-            <span className="text-[#4F46E5]">
-              Better results.
-            </span>
-
-          </h1>
-
-          <p className="mt-7 max-w-xl text-base sm:text-lg leading-7 text-[#6B7280]">
-            Create, test and improve your AI prompts in one simple
-            workspace. Turn rough ideas into instructions that actually work.
-
-          </p>
-
-
-          <div className="flex items-center gap-3 mt-9">
-
-            <Link
-              href="/signup"
-              className="bg-[#4F46E5] text-white px-6 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3730A3] transition shadow-[0_8px_25px_rgba(79,70,229,0.18)]"
-            >
-              Start building →
+          <div className="nav-right">
+            <Link href="/login" className="login">Log in</Link>
+            <Link href="/signup" className="nav-btn">
+              Get started <span>↗</span>
             </Link>
-
-            <Link
-              href="/login"
-              className="px-6 py-3.5 rounded-xl border border-[#C7D2FE] text-sm font-medium text-[#3730A3] hover:bg-[#EDE9FE] hover:border-[#A5B4FC] transition"
-            >
-              Sign in
-            </Link>
-
           </div>
+        </header>
 
-        </div>
-
-
-        {/* ================= PROMPT PLAYGROUND PREVIEW ================= */}
-        <div className="mt-20 max-w-5xl mx-auto">
-
-          <div className="rounded-2xl border border-[#DDD6FE] bg-white shadow-[0_25px_70px_rgba(79,70,229,0.08)] overflow-hidden">
-
-            {/* TOP */}
-            <div className="h-12 border-b border-[#E5E7EB] px-5 flex items-center justify-between">
-
-              <div className="flex gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
-                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
-                <span className="w-2 h-2 rounded-full bg-[#C7D2FE]" />
-              </div>
-
-              <span className="text-[10px] tracking-[2px] text-[#9CA3AF] uppercase">
-                Prompt playground
-              </span>
-
+        {/* HERO */}
+        <section className="hero">
+          <div className="hero-content">
+            <div className="eyebrow">
+              <span className="live-dot" />
+              AI PROMPT ENGINEERING
             </div>
 
+            <h1>
+              Turn your ideas
+              <br />
+              into <span className="highlight">powerful</span>
+              <br />
+              prompts<span className="period">.</span>
+            </h1>
 
-            {/* CONTENT */}
-            <div className="grid md:grid-cols-2">
-
-              <div className="p-7 md:p-10 border-b md:border-b-0 md:border-r border-[#E5E7EB]">
-
-                <p className="text-[10px] uppercase tracking-[2px] text-[#4F46E5] font-semibold mb-5">
-                  Your prompt
-                </p>
-
-                <p className="font-mono text-sm leading-7 text-[#374151]">
-                  Act as a product strategist.
-                  <br />
-                  <br />
-                  Analyze this product idea and identify
-                  three opportunities for improvement.
-                  <br />
-                  <br />
-                  Keep the response concise and actionable.
-
-                </p>
-
-              </div>
-
-
-              <div className="p-7 md:p-10 bg-[#F5F3FF]">
-
-                <div className="flex justify-between items-center mb-5">
-
-                  <p className="text-[10px] uppercase tracking-[2px] text-[#4F46E5] font-semibold">
-                    Output
-                  </p>
-
-                  <span className="text-[10px] px-2.5 py-1 rounded-md bg-[#E0E7FF] text-[#3730A3] font-medium">
-                    94 score
-                  </span>
-
-                </div>
-
-                <p className="text-sm leading-7 text-[#4B5563]">
-                  01 — Simplify the onboarding experience.
-                  <br />
-                  <br />
-                  02 — Introduce personalized recommendations.
-                  <br />
-                  <br />
-                  03 — Create a stronger feedback loop.
-
-                </p>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      {/* ================= FEATURES ================= */}
-      <section
-        id="features"
-        className="border-t border-[#E0E7FF] bg-white"
-      >
-
-        <div className="max-w-6xl mx-auto px-6 py-24">
-
-          <div className="max-w-xl mb-14">
-
-            <p className="text-xs font-semibold text-[#4F46E5] mb-3">
-              WHY PROMPTLY
+            <p className="hero-desc">
+              Create, test and improve your AI prompts in one intelligent
+              workspace. Turn simple thoughts into meaningful results.
             </p>
 
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-2px] text-[#1E1B4B]">
-              Everything you need to
-              <br />
-              work better with AI.
+            <div className="hero-buttons">
+              <Link href="/signup" className="primary-btn">
+                Start creating <span>↗</span>
+              </Link>
+              <Link href="/browse-chapter" className="outline-btn">
+                <span className="play">▷</span>
+                Explore chapters
+              </Link>
+            </div>
 
-            </h2>
-
+            <div className="hero-note">
+              <span className="note-icon">✧</span>
+              <div>
+                <strong>Think clearly. Create smarter.</strong>
+                <p>Your ideas, amplified by AI.</p>
+              </div>
+            </div>
           </div>
 
+          {/* WORKSPACE PREVIEW */}
+          <div className="visual" id="workspace">
+            <div className="back-card back-one" />
+            <div className="back-card back-two" />
 
-          <div className="grid md:grid-cols-3 gap-12">
-
-            {/* BUILD */}
-            <div>
-              <span className="text-xs text-[#4F46E5] font-semibold">
-                01
-              </span>
-
-              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
-                Build
-              </h3>
-
-              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
-                Create structured prompts with clear instructions,
-                context and desired outputs.
-              </p>
-
+            <div className="floating-label">
+              <span>✦</span> Your AI workspace
             </div>
 
+            <div className="app-card">
+              <div className="app-top">
+                <div className="window-dots">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <span>promptly / chapter 01</span>
+                <span className="menu-dots">•••</span>
+              </div>
 
-            {/* EXPERIMENT */}
-            <div>
-              <span className="text-xs text-[#4F46E5] font-semibold">
-                02
-              </span>
-
-              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
-                Experiment
-              </h3>
-
-              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
-                Test different instructions and compare how small
-                changes affect your results.
-              </p>
-
-            </div>
-
-
-            {/* IMPROVE */}
-            <div>
-              <span className="text-xs text-[#4F46E5] font-semibold">
-                03
-              </span>
-
-              <h3 className="mt-5 text-lg font-semibold text-[#1E1B4B]">
-                Improve
-              </h3>
-
-              <p className="mt-3 text-sm leading-6 text-[#6B7280]">
-                Save your best prompts and build a reusable library
-                for future projects.
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      {/* ================= HOW IT WORKS ================= */}
-      <section
-        id="how"
-        className="bg-[#F5F3FF] border-t border-[#E0E7FF]"
-      >
-
-        <div className="max-w-6xl mx-auto px-6 py-24">
-
-          <div className="grid md:grid-cols-2 gap-16 items-center">
-
-            {/* LEFT */}
-            <div>
-
-              <p className="text-xs font-semibold text-[#4F46E5] mb-4">
-                SIMPLE WORKFLOW
-              </p>
-
-              <h2 className="text-4xl font-semibold tracking-[-2px] leading-tight text-[#1E1B4B]">
-                From idea
-                <br />
-                to better output.
-
-              </h2>
-
-              <p className="mt-5 text-sm leading-6 text-[#6B7280] max-w-md">
-                No complicated setup. Just write your idea,
-                experiment with it and keep what works.
-
-              </p>
-
-            </div>
-
-
-            {/* RIGHT */}
-            <div>
-
-              {[
-                ["01", "Write your idea"],
-                ["02", "Structure your prompt"],
-                ["03", "Test the output"],
-                ["04", "Save what works"],
-              ].map(([number, text]) => (
-
-                <div
-                  key={number}
-                  className="flex items-center gap-6 py-5 border-b border-[#DDD6FE] group"
-                >
-
-                  <span className="text-xs text-[#4F46E5] font-semibold">
-                    {number}
+              <div className="app-body">
+                <div className="app-heading">
+                  <div>
+                    <span className="mini-label">YOUR WORKSPACE</span>
+                    <h3>Prompt studio</h3>
+                  </div>
+                  <span className="connected">
+                    <i /> Connected
                   </span>
-
-                  <span className="text-lg font-medium text-[#1E1B4B] group-hover:text-[#4F46E5] transition">
-                    {text}
-                  </span>
-
-                  <span className="ml-auto text-[#A5B4FC] group-hover:text-[#4F46E5] transition">
-                    →
-                  </span>
-
                 </div>
 
-              ))}
+                <div className="field-heading">
+                  <label>YOUR PROMPT</label>
+                  <span>01 / DRAFT</span>
+                </div>
 
+                <div className="prompt-box">
+                  <span className="prompt-sparkle">✦</span>
+                  <p>
+                    Act as an expert content strategist.
+                    Create a compelling product launch
+                    strategy for a modern AI tool.
+                  </p>
+                  <span className="typing-cursor" />
+                </div>
+
+                <div className="settings-row">
+                  <div className="setting">
+                    <span className="setting-icon">◈</span>
+                    <div>
+                      <small>AI MODEL</small>
+                      <strong>Gemini Flash</strong>
+                    </div>
+                  </div>
+
+                  <div className="setting-divider" />
+
+                  <div className="setting">
+                    <span className="setting-icon">◉</span>
+                    <div>
+                      <small>TEMPERATURE</small>
+                      <strong>0.7</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <Link href="/chapter/01#playground" className="run-btn">
+                  <span>✦</span>
+                  Run your prompt
+                  <span className="run-arrow">↗</span>
+                </Link>
+
+                <div className="result-box">
+                  <div className="result-heading">
+                    <span>✧</span>
+                    <strong>AI response</strong>
+                    <small>PREVIEW</small>
+                  </div>
+
+                  <div className="skeleton">
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+
+                  <div className="result-footer">
+                    <span>Ready to refine</span>
+                    <span>✦</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
+            <div className="score-card">
+              <div className="score-circle">94</div>
+              <div>
+                <strong>Prompt score</strong>
+                <p>Excellent clarity</p>
+              </div>
+              <span className="check">✓</span>
+            </div>
+
+            <div className="tip-card">
+              <span>✧</span>
+              <div>
+                <strong>Think better.</strong>
+                <p>Prompt smarter.</p>
+              </div>
+            </div>
           </div>
+        </section>
 
-        </div>
+        {/* HIGHLIGHTS */}
+        <section className="highlights">
+          <span className="highlight-label">YOUR IDEAS, AMPLIFIED</span>
+          <div className="highlight-divider" />
+          <p><span>✳</span> Create with clarity</p>
+          <p><span>◈</span> Experiment freely</p>
+          <p><span>↗</span> Improve continuously</p>
+        </section>
 
-      </section>
-
-
-      {/* CTA */}
-      <section className="px-6 py-24 bg-white border-t border-[#E0E7FF]">
-
-        <div className="max-w-4xl mx-auto text-center">
-
-          <p className="text-xs font-semibold text-[#4F46E5] mb-4">
-            READY?
-          </p>
-
-          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-3px] text-[#1E1B4B]">
-            Start building better prompts.
-
-          </h2>
-
-          <p className="mt-5 text-sm text-[#6B7280]">
-            Your AI workflow deserves better instructions.
-          </p>
-
-          <Link
-            href="/signup"
-            className="inline-block mt-8 bg-[#4F46E5] text-white px-7 py-3.5 rounded-xl text-sm font-semibold hover:bg-[#3730A3] transition shadow-[0_8px_25px_rgba(79,70,229,0.18)]"
-          >
-            Create your workspace →
-          </Link>
-
-        </div>
-
-      </section>
-
-
-      {/* FOOTER */}
-      <footer className="border-t border-[#E0E7FF] bg-[#F5F3FF]">
-
-        <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-
-          <div className="flex items-center gap-2">
-
-            <div className="w-7 h-7 rounded-md bg-[#3730A3] text-[#E0E7FF] flex items-center justify-center text-xs font-bold">
-              P
-            </div>
-
-            <span className="text-sm font-semibold text-[#1E1B4B]">
-              promptly
+        {/* FEATURES */}
+        <section className="features" id="features">
+          <div className="section-heading">
+            <span className="section-label">
+              LESS GUESSWORK. BETTER RESULTS.
             </span>
-
+            <h2>
+              Your ideas deserve
+              <br />
+              <span>better prompts.</span>
+            </h2>
+            <p>
+              Everything you need to turn rough thoughts into clear,
+              effective AI instructions.
+            </p>
           </div>
 
-          <p className="text-xs text-[#9CA3AF]">
-            Prompt Engineering Playground
+          <div className="feature-grid">
+            <article className="feature-card">
+              <div className="feature-top">
+                <div className="feature-icon lavender">✳</div>
+                <span>01</span>
+              </div>
+              <h3>Build with clarity</h3>
+              <p>
+                Structure your thoughts into meaningful prompts that tell AI
+                exactly what you need.
+              </p>
+              <Link href="/browse-chapter" className="feature-link">
+                Start building <span>↗</span>
+              </Link>
+            </article>
+
+            <article className="feature-card featured">
+              <div className="feature-top">
+                <div className="feature-icon indigo">◈</div>
+                <span>02</span>
+              </div>
+              <h3>Experiment freely</h3>
+              <p>
+                Test different instructions, explore new approaches and
+                discover what works best.
+              </p>
+              <Link href="/chapter/01#playground" className="feature-link">
+                Try in chapter <span>↗</span>
+              </Link>
+            </article>
+
+            <article className="feature-card">
+              <div className="feature-top">
+                <div className="feature-icon silver">↗</div>
+                <span>03</span>
+              </div>
+              <h3>Improve what works</h3>
+              <p>
+                Refine your approach with every experiment and build a better
+                prompting workflow.
+              </p>
+              <Link href="/chapter/06#playground" className="feature-link">
+                Improve prompts <span>↗</span>
+              </Link>
+            </article>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section className="how-section" id="how">
+          <div className="how-intro">
+            <span className="section-label">A SIMPLE WORKFLOW</span>
+            <h2>
+              From first thought
+              <br />
+              to <span>better output.</span>
+            </h2>
+            <p>
+              No complicated process. Just a smarter way to work with AI.
+            </p>
+            <Link href="/browse-chapter" className="primary-btn how-btn">
+              Browse chapters <span>↗</span>
+            </Link>
+          </div>
+
+          <div className="steps">
+            <article className="step">
+              <span className="step-number">01</span>
+              <div>
+                <h3>Write your idea</h3>
+                <p>
+                  Start with a thought, a question or a task you want to solve.
+                </p>
+              </div>
+              <span className="step-arrow">↗</span>
+            </article>
+
+            <article className="step">
+              <span className="step-number">02</span>
+              <div>
+                <h3>Run your prompt</h3>
+                <p>
+                  Send your instructions to AI and explore the response.
+                </p>
+              </div>
+              <span className="step-arrow">↗</span>
+            </article>
+
+            <article className="step">
+              <span className="step-number">03</span>
+              <div>
+                <h3>Refine the result</h3>
+                <p>
+                  Adjust your wording and discover a better way to ask.
+                </p>
+              </div>
+              <span className="step-arrow">↗</span>
+            </article>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="cta-section">
+          <div className="cta-decoration">✦</div>
+          <span className="section-label">YOUR NEXT IDEA STARTS HERE</span>
+          <h2>
+            Make every prompt
+            <br />
+            <span>count.</span>
+          </h2>
+          <p>
+            Bring your ideas. Explore what’s possible.
+            <br />
+            Build something better with Promptly.
           </p>
+          <Link href="/signup" className="cta-button">
+            Get started for free <span>↗</span>
+          </Link>
+          <small>A smarter workspace for your AI journey.</small>
+        </section>
 
-        </div>
-
-      </footer>
-
-    </main>
-  );
-}
+        {/* FOOTER */}
+        <footer className="footer">
+          <Link href="/" className="logo">
+            <span className="logo-icon">✦</span>
+            promptly<span className="logo-dot">.</span>
+          </Link>
+          <p>Interactive Prompt Engineering Learning</p>
+          <div className="footer-right">
+            <span>Made for curious minds</span>
+            <span>© 2026 Promptly</span>
+          </div>
+        </footer>
+      </main>

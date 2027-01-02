@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import ChapterPlayground from "@/components/ChapterPlayground";
+import ChapterAssessment from "@/components/ChapterAssessment";
+import { chapterAssessments } from "@/data/chapterAssessments";
 import "./ChapterLesson.css";
 
 const lessons = {
@@ -49,6 +52,8 @@ const lessons = {
     },
     exercise:
       "Ask AI to explain a topic you are studying. Specify your audience, the task, and how you want the answer formatted.",
+    exercisePrompt:
+      "Act as a patient tutor. Explain [your topic] to a beginner in 5 simple bullet points, and end with one everyday analogy.",
   },
 
   "02": {
@@ -94,6 +99,8 @@ const lessons = {
     },
     exercise:
       "Write a prompt that includes a role, a specific task, useful context, and an expected output format.",
+    exercisePrompt:
+      "Act as a senior developer. Review the concept of REST APIs for a college student preparing for an interview. Format the answer as a short checklist under 150 words.",
   },
 
   "03": {
@@ -139,6 +146,8 @@ const lessons = {
     },
     exercise:
       "Try the same task once without examples and once with two examples. Compare the responses.",
+    exercisePrompt:
+      "Label the tone of each message as Friendly, Neutral, or Urgent.\nExample 1: 'Thanks so much for your help!' -> Friendly\nExample 2: 'Please send the file by 5 PM today.' -> Urgent\nMessage: 'Could you share the meeting notes when you have a moment?'",
   },
 
   "04": {
@@ -184,6 +193,8 @@ const lessons = {
     },
     exercise:
       "Take one vague prompt you have used before. Rewrite it with a clear task, context, and specific requirements.",
+    exercisePrompt:
+      "Create a clean 3-step study plan to learn SQL joins in one weekend. Audience: complete beginner. Include one practice query idea per step and keep the plan under 200 words.",
   },
 
   "05": {
@@ -229,6 +240,8 @@ const lessons = {
     },
     exercise:
       "Choose a complex task and divide it into three stages. Write a separate prompt for each stage and define how you will check the output.",
+    exercisePrompt:
+      "Task: Plan a personal portfolio website for a frontend developer.\nStage 1: Propose 4 sections and their goals.\nConstraints: Keep it concise and output as a numbered list.\nSuccess criteria: Each section must explain what visitors learn from it.",
   },
 
   "06": {
@@ -274,16 +287,384 @@ const lessons = {
     },
     exercise:
       "Create two versions of a prompt, test them on the same three inputs, and record which version better meets your success criteria.",
+    exercisePrompt:
+      "Evaluate the following prompt on clarity, specificity, and output control (score each 1-5), then suggest one concrete revision:\nPrompt: 'Summarize this article about climate change.'",
   },
 };
+
+function ChapterLessonContent({ id, lesson }) {
+  const router = useRouter();
+  const [completed, setCompleted] = useState(false);
+  const [assessmentPassed, setAssessmentPassed] = useState(false);
+  const [prompt, setPrompt] = useState(lesson.example.good);
+  const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
+  const [drawerWidth, setDrawerWidth] = useState(460);
+  const [isResizing, setIsResizing] = useState(false);
+  const playgroundInputRef = useRef(null);
+
+  // Open the right playground sidebar if navigated via #playground hash
+  useEffect(() => {
+    if (window.location.hash === "#playground") {
+      const timer = setTimeout(() => {
+        setIsPlaygroundOpen(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  const previous = String(Number(id) - 1).padStart(2, "0");
+  const next = String(Number(id) + 1).padStart(2, "0");
+
+  const starters = [
+    {
+      badge: "Before",
+      label: "Try the weak prompt",
+      prompt: lesson.example.bad,
+    },
+    {
+      badge: "After",
+      label: "Try the improved prompt",
+      prompt: lesson.example.good,
+    },
+    {
+      badge: "Exercise",
+      label: "Chapter practice starter",
+      prompt: lesson.exercisePrompt,
+    },
+  ];
+
+  const openPlaygroundWithPrompt = (text) => {
+    if (typeof text === "string") {
+      setPrompt(text);
+    }
+    setIsPlaygroundOpen(true);
+    setTimeout(() => {
+      playgroundInputRef.current?.focus();
+    }, 260);
+  };
+
+  const closePlayground = useCallback(() => {
+    setIsPlaygroundOpen(false);
+  }, []);
+
+  const handleAssessmentPass = useCallback(() => {
+    setAssessmentPassed(true);
+    setCompleted(true);
+  }, []);
+
+  const chapterAssessment = chapterAssessments[id] || {
+    practical: [],
+    mcqs: [],
+  };
+
+  return (
+    <main
+      className={`lesson-page ${isPlaygroundOpen ? "playground-open" : ""} ${
+        isResizing ? "playground-resizing" : ""
+      }`}
+      style={{ "--pg-drawer-width": `${drawerWidth}px` }}
+    >
+      <div className="lesson-content-shell">
+        <header className="lesson-navbar">
+          <a href="/browse-chapter" className="lesson-brand">
+            <span>✦</span> promptly
+          </a>
+
+          <div className="lesson-nav-actions">
+            <button
+              type="button"
+              className={`nav-playground-toggle ${
+                isPlaygroundOpen ? "active" : ""
+              }`}
+              onClick={() => setIsPlaygroundOpen((open) => !open)}
+              aria-expanded={isPlaygroundOpen}
+            >
+              <span>✦</span> {isPlaygroundOpen ? "Hide Playground" : "Playground"}
+            </button>
+
+            <button
+              type="button"
+              className="back-chapters"
+              onClick={() => router.push("/browse-chapter")}
+            >
+              ← All Chapters
+            </button>
+          </div>
+        </header>
+
+        <section className="lesson-hero">
+          <div className="lesson-breadcrumb">
+            <button onClick={() => router.push("/browse-chapter")}>
+              Learning Path
+            </button>
+            <span>/</span>
+            <span>Chapter {id}</span>
+          </div>
+
+          <div className="lesson-kicker">
+            CHAPTER {id} <span>•</span> {lesson.category.toUpperCase()}
+          </div>
+
+          <h1>{lesson.title}</h1>
+          <p>{lesson.description}</p>
+
+          <div className="lesson-meta">
+            <span>◉ {lesson.level}</span>
+            <span>◷ {lesson.duration}</span>
+            <span>▤ {lesson.sections.length} lessons</span>
+            <span>
+              ✎ {chapterAssessment.practical.length} practical +{" "}
+              {chapterAssessment.mcqs.length} MCQs
+            </span>
+            <span>✦ Interactive sidebar playground</span>
+          </div>
+        </section>
+
+        <div className="lesson-layout">
+          <aside className="lesson-sidebar">
+            <span className="lesson-sidebar-label">IN THIS CHAPTER</span>
+
+            {lesson.sections.map((section, index) => (
+              <a key={section.title} href={`#section-${index + 1}`}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {section.title}
+              </a>
+            ))}
+
+            <a href="#assessment">
+              <span>{assessmentPassed ? "✓" : "04"}</span>
+              Chapter Assessment
+            </a>
+
+            <button
+              type="button"
+              className={`sidebar-playground-btn ${
+                isPlaygroundOpen ? "active" : ""
+              }`}
+              onClick={() => setIsPlaygroundOpen((open) => !open)}
+            >
+              <span>✦</span>
+              {isPlaygroundOpen ? "Close Playground" : "Open Playground"}
+            </button>
+
+            <div className="lesson-progress">
+              <span>CHAPTER STATUS</span>
+              <strong>{completed ? "Completed ✓" : "In progress"}</strong>
+              <div className="lesson-progress-track">
+                <div style={{ width: completed ? "100%" : "10%" }} />
+              </div>
+            </div>
+          </aside>
+
+          <article className="lesson-body">
+            <div className="lesson-welcome">
+              <span>✦</span>
+              <div>
+                <strong>Welcome to Chapter {id}</strong>
+                <p>
+                  Read the concepts, click <strong>Try this prompt</strong> on
+                  any practical example, and test it live in the adjustable
+                  right playground sidebar.
+                </p>
+              </div>
+            </div>
+
+            {lesson.sections.map((section, index) => (
+              <section
+                className="lesson-topic"
+                id={`section-${index + 1}`}
+                key={section.title}
+              >
+                <span className="topic-number">
+                  {String(index + 1).padStart(2, "0")} / CONCEPT
+                </span>
+
+                <h2>{section.title}</h2>
+                <p>{section.text}</p>
+
+                <ul>
+                  {section.points.map((point) => (
+                    <li key={point}>
+                      <span>✓</span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            <section className="lesson-example" id="practical-example">
+              <span className="topic-number">PRACTICAL EXAMPLE</span>
+              <h2>Improve the prompt</h2>
+
+              <div className="prompt-example-box basic">
+                <div className="example-box-header">
+                  <span>BEFORE</span>
+                  <button
+                    type="button"
+                    className="try-example-btn"
+                    onClick={() => openPlaygroundWithPrompt(lesson.example.bad)}
+                  >
+                    Try this prompt ↗
+                  </button>
+                </div>
+                <p>{lesson.example.bad}</p>
+              </div>
+
+              <div className="prompt-example-box improved">
+                <div className="example-box-header">
+                  <span>AFTER</span>
+                  <button
+                    type="button"
+                    className="try-example-btn improved"
+                    onClick={() => openPlaygroundWithPrompt(lesson.example.good)}
+                  >
+                    Try this prompt ↗
+                  </button>
+                </div>
+                <p>{lesson.example.good}</p>
+              </div>
+
+              <p className="example-reason">
+                <strong>Why it works:</strong> {lesson.example.reason}
+              </p>
+            </section>
+
+            <section className="lesson-exercise" id="playground">
+              <span className="topic-number">YOUR TURN</span>
+              <h2>Practice what you learned</h2>
+              <p>{lesson.exercise}</p>
+
+              <div className="exercise-actions">
+                <button
+                  type="button"
+                  className="open-exercise-btn"
+                  onClick={() =>
+                    openPlaygroundWithPrompt(lesson.exercisePrompt)
+                  }
+                >
+                  ✦ Try Exercise in Playground ↗
+                </button>
+                <span className="exercise-hint">
+                  Opens in the resizable right sidebar alongside this chapter.
+                </span>
+              </div>
+            </section>
+
+            <div className="lesson-finish">
+              <div>
+                <h3>
+                  {completed ? "Chapter completed!" : "Finished this chapter?"}
+                </h3>
+                <p>
+                  {completed
+                    ? "You can revisit this lesson whenever you like."
+                    : "Mark this chapter complete when you finish the lesson."}
+                </p>
+              </div>
+
+              <button
+                className={
+                  completed ? "finish-button completed" : "finish-button"
+                }
+                onClick={() => setCompleted(!completed)}
+              >
+                {completed ? "✓ Completed" : "Mark Complete"}
+              </button>
+            </div>
+
+            <div className="lesson-navigation">
+              {Number(id) > 1 ? (
+                <button onClick={() => router.push(`/chapter/${previous}`)}>
+                  <span>← Previous Chapter</span>
+                  <strong>Chapter {previous}</strong>
+                </button>
+              ) : (
+                <button onClick={() => router.push("/browse-chapter")}>
+                  <span>← Go back</span>
+                  <strong>All Chapters</strong>
+                </button>
+              )}
+
+              {Number(id) < 6 ? (
+                <button
+                  className="next-chapter"
+                  onClick={() => router.push(`/chapter/${next}`)}
+                >
+                  <span>Next Chapter →</span>
+                  <strong>Chapter {next}</strong>
+                </button>
+              ) : (
+                <button
+                  className="next-chapter"
+                  onClick={() => router.push("/browse-chapter")}
+                >
+                  <span>Finished all chapters? →</span>
+                  <strong>Back to Chapters</strong>
+                </button>
+              )}
+            </div>
+          </article>
+        </div>
+
+        {/* STANDALONE END-OF-CHAPTER ASSESSMENT SECTION */}
+        <section
+          className="chapter-assessment-section"
+          id="assessment"
+          aria-labelledby="assessment-heading"
+        >
+          <div className="chapter-assessment-inner">
+            <div className="chapter-assessment-intro">
+              <span className="topic-number">
+                CHAPTER {id} • END-OF-CHAPTER ASSESSMENT
+              </span>
+              <h2 id="assessment-heading">Test your knowledge</h2>
+              <p>
+                Finished Chapter {id}: {lesson.title}? Write real prompts for
+                AI-graded practical challenges (70 marks) and answer a few quick
+                MCQs (30 marks).
+              </p>
+            </div>
+
+            <ChapterAssessment
+              chapterId={id}
+              chapterTitle={lesson.title}
+              assessment={chapterAssessment}
+              onPass={handleAssessmentPass}
+              onOpenPlayground={openPlaygroundWithPrompt}
+            />
+          </div>
+        </section>
+
+        <footer className="lesson-footer">
+          <strong>✦ promptly</strong>
+          <span>Learn. Experiment. Improve.</span>
+        </footer>
+      </div>
+
+      <ChapterPlayground
+        isOpen={isPlaygroundOpen}
+        onClose={closePlayground}
+        width={drawerWidth}
+        onWidthChange={setDrawerWidth}
+        isResizing={isResizing}
+        onResizingChange={setIsResizing}
+        chapterId={id}
+        chapterTitle={lesson.title}
+        starters={starters}
+        prompt={prompt}
+        setPrompt={setPrompt}
+        textareaRef={playgroundInputRef}
+      />
+    </main>
+  );
+}
 
 export default function ChapterLesson() {
   const params = useParams();
   const router = useRouter();
   const id = String(params.id || "").padStart(2, "0");
   const lesson = lessons[id];
-
-  const [completed, setCompleted] = useState(false);
 
   if (!lesson) {
     return (
@@ -297,189 +678,5 @@ export default function ChapterLesson() {
     );
   }
 
-  const previous = String(Number(id) - 1).padStart(2, "0");
-  const next = String(Number(id) + 1).padStart(2, "0");
-
-  return (
-    <main className="lesson-page">
-      <header className="lesson-navbar">
-        <a href="/browse-chapter" className="lesson-brand">
-          <span>✦</span> promptly
-        </a>
-
-        <button
-          className="back-chapters"
-          onClick={() => router.push("/browse-chapter")}
-        >
-          ← All Chapters
-        </button>
-      </header>
-
-      <section className="lesson-hero">
-        <div className="lesson-breadcrumb">
-          <button onClick={() => router.push("/browse-chapter")}>
-            Learning Path
-          </button>
-          <span>/</span>
-          <span>Chapter {id}</span>
-        </div>
-
-        <div className="lesson-kicker">
-          CHAPTER {id} <span>•</span> {lesson.category.toUpperCase()}
-        </div>
-
-        <h1>{lesson.title}</h1>
-        <p>{lesson.description}</p>
-
-        <div className="lesson-meta">
-          <span>◉ {lesson.level}</span>
-          <span>◷ {lesson.duration}</span>
-          <span>▤ {lesson.sections.length} lessons</span>
-        </div>
-      </section>
-
-      <div className="lesson-layout">
-        <aside className="lesson-sidebar">
-          <span className="lesson-sidebar-label">IN THIS CHAPTER</span>
-
-          {lesson.sections.map((section, index) => (
-            <a key={section.title} href={`#section-${index + 1}`}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {section.title}
-            </a>
-          ))}
-
-          <div className="lesson-progress">
-            <span>CHAPTER STATUS</span>
-            <strong>{completed ? "Completed ✓" : "In progress"}</strong>
-            <div className="lesson-progress-track">
-              <div
-                style={{ width: completed ? "100%" : "10%" }}
-              />
-            </div>
-          </div>
-        </aside>
-
-        <article className="lesson-body">
-          <div className="lesson-welcome">
-            <span>✦</span>
-            <div>
-              <strong>Welcome to Chapter {id}</strong>
-              <p>
-                Read the concepts, review the example, and complete the
-                practical exercise at your own pace.
-              </p>
-            </div>
-          </div>
-
-          {lesson.sections.map((section, index) => (
-            <section
-              className="lesson-topic"
-              id={`section-${index + 1}`}
-              key={section.title}
-            >
-              <span className="topic-number">
-                {String(index + 1).padStart(2, "0")} / CONCEPT
-              </span>
-
-              <h2>{section.title}</h2>
-              <p>{section.text}</p>
-
-              <ul>
-                {section.points.map((point) => (
-                  <li key={point}>
-                    <span>✓</span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          <section className="lesson-example">
-            <span className="topic-number">PRACTICAL EXAMPLE</span>
-            <h2>Improve the prompt</h2>
-
-            <div className="prompt-example-box basic">
-              <span>BEFORE</span>
-              <p>{lesson.example.bad}</p>
-            </div>
-
-            <div className="prompt-example-box improved">
-              <span>AFTER</span>
-              <p>{lesson.example.good}</p>
-            </div>
-
-            <p className="example-reason">
-              <strong>Why it works:</strong> {lesson.example.reason}
-            </p>
-          </section>
-
-          <section className="lesson-exercise">
-            <span className="topic-number">YOUR TURN</span>
-            <h2>Practice what you learned</h2>
-            <p>{lesson.exercise}</p>
-            <button onClick={() => router.push("/playground")}>
-              Open Prompt Playground ↗
-            </button>
-          </section>
-
-          <div className="lesson-finish">
-            <div>
-              <h3>{completed ? "Chapter completed!" : "Finished this chapter?"}</h3>
-              <p>
-                {completed
-                  ? "You can revisit this lesson whenever you like."
-                  : "Mark this chapter complete when you finish the lesson."}
-              </p>
-            </div>
-
-            <button
-              className={completed ? "finish-button completed" : "finish-button"}
-              onClick={() => setCompleted(!completed)}
-            >
-              {completed ? "✓ Completed" : "Mark Complete"}
-            </button>
-          </div>
-
-          <div className="lesson-navigation">
-            {Number(id) > 1 ? (
-              <button onClick={() => router.push(`/chapter/${previous}`)}>
-                <span>← Previous Chapter</span>
-                <strong>Chapter {previous}</strong>
-              </button>
-            ) : (
-              <button onClick={() => router.push("/browse-chapter")}>
-                <span>← Go back</span>
-                <strong>All Chapters</strong>
-              </button>
-            )}
-
-            {Number(id) < 6 ? (
-              <button
-                className="next-chapter"
-                onClick={() => router.push(`/chapter/${next}`)}
-              >
-                <span>Next Chapter →</span>
-                <strong>Chapter {next}</strong>
-              </button>
-            ) : (
-              <button
-                className="next-chapter"
-                onClick={() => router.push("/playground")}
-              >
-                <span>Ready to practice? →</span>
-                <strong>Open Playground</strong>
-              </button>
-            )}
-          </div>
-        </article>
-      </div>
-
-      <footer className="lesson-footer">
-        <strong>✦ promptly</strong>
-        <span>Learn. Experiment. Improve.</span>
-      </footer>
-    </main>
-  );
+  return <ChapterLessonContent key={id} id={id} lesson={lesson} />;
 }
