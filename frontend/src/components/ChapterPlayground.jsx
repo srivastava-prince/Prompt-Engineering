@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import PromptLabIcon from "@/components/PromptLabIcon";
 import "./ChapterPlayground.css";
 
 const MIN_WIDTH = 340;
@@ -478,7 +479,7 @@ export default function ChapterPlayground({
                   </div>
                 ) : (
                   <div className="cp-state cp-empty-state">
-                    <span className="cp-empty-icon">✦</span>
+                    <span className="cp-empty-icon"><PromptLabIcon /></span>
                     <strong>Ready to test your prompt</strong>
                     <p>
                       Run the selected prompt to compare results live alongside

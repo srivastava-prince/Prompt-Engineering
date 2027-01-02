@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PromptLabIcon from "@/components/PromptLabIcon";
 import "./ChapterAssessment.css";
 
 const MCQ_POINTS = 10;
@@ -19,7 +20,9 @@ export default function ChapterAssessment({
   chapterTitle = "",
   assessment,
   onPass,
+  onProgressSave,
   onOpenPlayground,
+  savedProgress = null,
 }) {
   const practical = assessment?.practical || [];
   const mcqs = assessment?.mcqs || [];
@@ -68,26 +71,41 @@ export default function ChapterAssessment({
   const passed = assessmentComplete && totalPercent >= PASS_PERCENT;
 
   const maybeNotifyPass = (nextResults, nextMcqSubmitted, nextSelected) => {
-    const nextPracticalDone = practical.every((t) => Boolean(nextResults[t.id]));
-    if (!nextPracticalDone || !nextMcqSubmitted) return;
-
     const nextPracticalScore = practical.reduce(
       (sum, t) => sum + (nextResults[t.id]?.evaluation?.totalScore || 0),
       0
     );
-    const nextMcqScore =
-      mcqs.reduce(
-        (acc, q, idx) => (nextSelected[idx] === q.correctIndex ? acc + 1 : acc),
-        0
-      ) * MCQ_POINTS;
+    const nextMcqScore = nextMcqSubmitted
+      ? mcqs.reduce(
+          (acc, q, idx) =>
+            nextSelected[idx] === q.correctIndex ? acc + 1 : acc,
+          0
+        ) * MCQ_POINTS
+      : 0;
 
     const nextTotal = nextPracticalScore + nextMcqScore;
-    if (totalMax > 0 && (nextTotal / totalMax) * 100 >= PASS_PERCENT) {
-      if (!hasPassed) {
-        setHasPassed(true);
-        if (typeof onPass === "function") {
-          onPass();
-        }
+    const nextPracticalDone = practical.every((t) => Boolean(nextResults[t.id]));
+    const nextPassed =
+      nextPracticalDone &&
+      nextMcqSubmitted &&
+      totalMax > 0 &&
+      (nextTotal / totalMax) * 100 >= PASS_PERCENT;
+
+    if (typeof onProgressSave === "function") {
+      onProgressSave({
+        chapterId,
+        practicalScore: nextPracticalScore,
+        mcqScore: nextMcqScore,
+        assessmentScore: nextTotal,
+        maxScore: totalMax || 100,
+        passed: nextPassed,
+      });
+    }
+
+    if (nextPassed && !hasPassed) {
+      setHasPassed(true);
+      if (typeof onPass === "function") {
+        onPass();
       }
     }
   };
@@ -209,6 +227,12 @@ export default function ChapterAssessment({
               prompting tasks and <strong>{mcqMaxTotal} marks</strong> for quick
               concept MCQs. Score <strong>{PASS_PERCENT}%</strong> or higher to
               pass.
+              {savedProgress?.assessmentScore > 0 && (
+                <>
+                  {" "}
+                  Saved best: <strong>{savedProgress.assessmentScore}/100</strong>
+                </>
+              )}
             </p>
           </div>
 
@@ -407,7 +431,7 @@ export default function ChapterAssessment({
                       ) : ev ? (
                         "↻ Re-run & Re-grade"
                       ) : (
-                        "✦ Run & Grade Prompt"
+                        <><PromptLabIcon /> Run & Grade Prompt</>
                       )}
                     </button>
                   </div>

@@ -1,79 +1,60 @@
-
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PromptLabIcon from "@/components/PromptLabIcon";
+import { ChapterIcon } from "@/components/PromptGraphics";
+import { chaptersMeta } from "@/data/chaptersMeta";
+import { clearToken, fetchProfile } from "@/lib/auth";
 import "./BrowseChapter.css";
 
-const chapters = [
-  {
-    id: "01",
-    title: "Introduction to Prompt Engineering",
-    description:
-      "Understand what prompt engineering is, how AI interprets prompts, and why good instructions matter.",
-    category: "Fundamentals",
-    level: "Beginner",
-    lessons: 6,
-    duration: "18 min",
-  },
-  {
-    id: "02",
-    title: "Anatomy of a Good Prompt",
-    description:
-      "Learn the essential building blocks of a powerful prompt including role, context, task and constraints.",
-    category: "Fundamentals",
-    level: "Beginner",
-    lessons: 8,
-    duration: "24 min",
-  },
-  {
-    id: "03",
-    title: "Prompting Techniques",
-    description:
-      "Explore zero-shot, few-shot, role prompting and other techniques for getting better AI responses.",
-    category: "Techniques",
-    level: "Intermediate",
-    lessons: 10,
-    duration: "32 min",
-  },
-  {
-    id: "04",
-    title: "Common Prompting Mistakes",
-    description:
-      "Discover common mistakes that reduce response quality and learn how to write clearer prompts.",
-    category: "Best Practices",
-    level: "Beginner",
-    lessons: 7,
-    duration: "20 min",
-  },
-  {
-    id: "05",
-    title: "Advanced Prompt Engineering",
-    description:
-      "Go beyond the basics with structured prompts, prompt chaining and advanced reasoning techniques.",
-    category: "Advanced",
-    level: "Advanced",
-    lessons: 12,
-    duration: "40 min",
-  },
-  {
-    id: "06",
-    title: "Prompt Testing & Optimization",
-    description:
-      "Learn how to test, compare and continuously improve prompts for more reliable results.",
-    category: "Optimization",
-    level: "Intermediate",
-    lessons: 9,
-    duration: "28 min",
-  },
-];
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "U";
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function BrowseChapter() {
-  // Router: chapter ke lesson page par jaane ke liye
   const router = useRouter();
+
+  const [authChecking, setAuthChecking] = useState(true);
+  const [user, setUser] = useState(null);
+  const [authError, setAuthError] = useState("");
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+
+  useEffect(() => {
+    let active = true;
+
+    const verifySession = async () => {
+      try {
+        const result = await fetchProfile();
+        if (!active) return;
+
+        if (result.unauthorized || !result.user) {
+          router.replace("/login?next=/browse-chapter");
+          return;
+        }
+
+        setUser(result.user);
+      } catch (err) {
+        if (!active) return;
+        setAuthError(
+          err.message || "Could not verify your session. Please check the backend."
+        );
+      } finally {
+        if (active) setAuthChecking(false);
+      }
+    };
+
+    verifySession();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const categories = [
     "All",
@@ -84,8 +65,14 @@ export default function BrowseChapter() {
     "Optimization",
   ];
 
-  const filteredChapters = chapters.filter((chapter) => {
+  const progressMap = {};
+  if (user?.progress) {
+    for (const entry of user.progress) {
+      progressMap[entry.chapterId] = entry;
+    }
+  }
 
+  const filteredChapters = chaptersMeta.filter((chapter) => {
     const searchText = search.toLowerCase().trim();
 
     const matchesSearch =
@@ -93,403 +80,300 @@ export default function BrowseChapter() {
       chapter.description.toLowerCase().includes(searchText);
 
     const matchesCategory =
-      activeCategory === "All" ||
-      chapter.category === activeCategory;
+      activeCategory === "All" || chapter.category === activeCategory;
 
     return matchesSearch && matchesCategory;
   });
 
+  const handleLogout = () => {
+    clearToken();
+    router.replace("/login");
+  };
+
+  if (authChecking) {
+    return (
+      <div className="browse-auth-gate">
+        <div className="browse-auth-card">
+          <div className="browse-auth-icon">
+            <PromptLabIcon />
+          </div>
+          <h2>Checking your session...</h2>
+          <p>Chapters are available to signed-in learners.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (authError && !user) {
+    return (
+      <div className="browse-auth-gate">
+        <div className="browse-auth-card">
+          <h2>Unable to load chapters</h2>
+          <p>{authError}</p>
+          <button
+            type="button"
+            className="browse-auth-btn"
+            onClick={() => router.replace("/login?next=/browse-chapter")}
+          >
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-[#eef7ff] text-[#172033]">
-
+    <div className="browse-page">
       {/* NAVBAR */}
-
-      <header className="border-b border-[#dce5ed] bg-white">
-
-        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-
-          <Link href="/" className="flex items-center gap-3">
-
-            <div className="w-9 h-9 rounded-xl bg-[#438dcc] text-white flex items-center justify-center font-bold">
-              ✦
-            </div>
-
-            <div>
-
-              <h2 className="font-bold text-[#172033]">
-                Promptly
-              </h2>
-
-              <span className="text-[8px] tracking-[2px] text-[#8290a0]">
-                PROMPT ENGINEERING
-              </span>
-
-            </div>
-
-          </Link>
-
-
-          <nav className="hidden md:flex items-center gap-8 text-sm text-[#718295]">
-
-            <Link
-              href="/"
-              className="hover:text-[#438dcc] transition"
-            >
-              Home
-            </Link>
-
-            <Link
-              href="/browse-chapter"
-              className="text-[#438dcc] font-semibold"
-            >
-              Chapters
-            </Link>
-
-            <Link
-              href="/playground"
-              className="hover:text-[#438dcc] transition"
-            >
-              Playground
-            </Link>
-
-          </nav>
-
-
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded-lg border border-[#dce5ed] bg-white text-sm text-[#52657a] hover:bg-[#f5fbff] hover:text-[#438dcc] transition"
-          >
-            Log in
-          </Link>
-
-        </div>
-
-        <nav>
-          <a href="/">Home</a>
-
-          <a href="/browse-chapter" className="active-link">
-            Chapters
-          </a>
-        </nav>
-
-        <button
-          type="button"
-          className="profile-btn"
-          onClick={() => router.push("/login")}
-        >
-         
-      
-        </button>
-      </header>
-
-
-      {/* HERO */}
-
-      <section className="bg-gradient-to-br from-[#e5f4ff] via-[#f5fbff] to-[#eaf5ff] border-b border-[#dce5ed]">
-
-        <div className="max-w-6xl mx-auto px-6 py-20">
-
-          <div className="max-w-3xl">
-
-            <div className="flex items-center gap-2 mb-6">
-
-              <span className="w-2 h-2 rounded-full bg-[#4d96d2]" />
-
-              <span className="text-[10px] tracking-[2px] font-bold text-[#5796c8]">
-                LEARNING PATH
-              </span>
-
-            </div>
-
-
-            <h1 className="text-5xl md:text-6xl font-bold tracking-[-3px] leading-tight">
-
-              Explore the world of
-
-              <br />
-
-              <span className="text-[#438dcc]">
-                Prompt Engineering.
-              </span>
-
-            </h1>
-
-
-            <p className="mt-6 max-w-2xl text-sm md:text-base leading-7 text-[#63778b]">
-
-              Build your prompting skills step by step. Explore carefully
-              structured chapters designed to help you create better prompts
-              and get better AI results.
-
-            </p>
-
-
-            <div className="flex gap-10 mt-9">
-
-              <div>
-
-                <strong className="block text-2xl text-[#438dcc]">
-                  06
-                </strong>
-
-                <span className="text-xs text-[#8290a0]">
-                  Chapters
-                </span>
-
-              </div>
-
-
-              <div>
-
-                <strong className="block text-2xl text-[#438dcc]">
-                  52+
-                </strong>
-
-                <span className="text-xs text-[#8290a0]">
-                  Lessons
-                </span>
-
-              </div>
-
-
-              <div>
-
-                <strong className="block text-2xl text-[#438dcc]">
-                  Beginner
-                </strong>
-
-                <span className="text-xs text-[#8290a0]">
-                  to Advanced
-                </span>
-
-              </div>
-
-            </div>
-
+      <header className="browse-navbar">
+        <Link href="/" className="brand">
+          <div className="brand-icon">
+            <PromptLabIcon />
           </div>
 
+          <div>
+            <h2>Promptly</h2>
+            <span>PROMPT ENGINEERING</span>
+          </div>
+        </Link>
+
+        <nav>
+          <Link href="/">Home</Link>
+          <Link href="/browse-chapter" className="active-link">
+            Chapters
+          </Link>
+          <Link href="/leaderboard">Leaderboard</Link>
+          <Link href="/profile">Profile</Link>
+        </nav>
+
+        <div className="browse-nav-right">
+          <button
+            type="button"
+            className="profile-pill-btn"
+            onClick={() => router.push("/profile")}
+          >
+            <span className="profile-avatar">{getInitials(user?.name)}</span>
+            <span className="profile-name">
+              {user?.name?.split(" ")[0] || "Profile"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="logout-btn"
+            onClick={handleLogout}
+          >
+            Log out
+          </button>
         </div>
+      </header>
 
-        <div className="hero-decoration">
-          <div className="circle circle-one"></div>
-          <div className="circle circle-two"></div>
+      {/* HERO */}
+      <section className="chapter-hero">
+        <div className="hero-inner">
+          <div className="hero-content">
+            <div className="small-label">
+              <span></span>
+              PROMPT LAB CURRICULUM
+            </div>
 
-          <div className="floating-card">
-            
+            <h1>
+              Welcome back,
+              <br />
+              <strong>{user?.name?.split(" ")[0] || "Learner"}.</strong>
+            </h1>
 
-           
+            <p>
+              Build your prompting skills step by step. Every completed chapter,
+              live playground experiment, and AI-graded assessment updates your
+              profile and leaderboard rank automatically.
+            </p>
 
-            <div className="progress-line">
-              <div></div>
+            <div className="hero-stats">
+              <div className="hero-stat-box">
+                <strong>
+                  {user?.completedCount || 0}/{chaptersMeta.length}
+                </strong>
+                <span>Completed</span>
+              </div>
+
+              <div className="hero-stat-box">
+                <strong>{user?.totalPoints || 0} pts</strong>
+                <span>Total Score</span>
+              </div>
+
+              <div className="hero-stat-box">
+                <strong>#{user?.rank || 1}</strong>
+                <span>Global Rank</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-visual-panel">
+            <div className="hero-banner-frame">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/chapters-banner.jpg"
+                alt="Six-step AI Prompt Engineering learning path illustration"
+                className="hero-banner-img"
+              />
+              <div className="hero-progress-overlay">
+                <div className="hero-progress-top">
+                  <span>PATH PROGRESS</span>
+                  <strong>
+                    {Math.round(
+                      ((user?.completedCount || 0) / chaptersMeta.length) * 100
+                    )}
+                    % COMPLETE
+                  </strong>
+                </div>
+                <div className="progress-line">
+                  <div
+                    style={{
+                      width: `${Math.round(
+                        ((user?.completedCount || 0) / chaptersMeta.length) *
+                          100
+                      )}%`,
+                    }}
+                  ></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* MAIN CONTENT */}
+      <main className="chapter-content">
+        {/* SEARCH + FILTER */}
+        <div className="toolbar">
+          <div className="search-box">
+            <span>⌕</span>
 
-      {/* CONTENT */}
-
-      <main className="max-w-6xl mx-auto px-6 py-14">
-
-        {/* SEARCH */}
-
-        <div className="flex flex-col lg:flex-row gap-5 justify-between">
-
-          <div className="w-full lg:max-w-sm">
-
-            <div className="flex items-center gap-3 px-4 h-12 bg-white border border-[#dce5ed] rounded-xl">
-
-              <span className="text-[#8fa2b4]">
-                ⌕
-              </span>
-
-              <input
-                type="text"
-                placeholder="Search chapters..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full outline-none bg-transparent text-sm text-[#26364a] placeholder:text-[#aab5bf]"
-              />
-
-            </div>
-
+            <input
+              type="text"
+              placeholder="Search chapters..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
 
-
-          {/* CATEGORIES */}
-
-          <div className="flex flex-wrap gap-2">
-
+          <div className="category-list">
             {categories.map((category) => (
-
               <button
                 key={category}
                 type="button"
-                onClick={() => setActiveCategory(category)}
                 className={
-                  activeCategory === category
-                    ? "px-4 py-2 rounded-lg bg-[#4d96d2] text-white text-xs font-semibold shadow-[0_6px_15px_rgba(67,145,207,0.15)]"
-                    : "px-4 py-2 rounded-lg bg-white border border-[#dce5ed] text-[#718295] text-xs font-medium hover:border-[#72afe0] hover:text-[#438dcc] transition"
+                  activeCategory === category ? "category active" : "category"
                 }
+                onClick={() => setActiveCategory(category)}
               >
                 {category}
               </button>
-
             ))}
-
           </div>
-
         </div>
 
-
-        {/* HEADING */}
-
-        <div className="flex items-end justify-between mt-14 mb-7">
-
+        {/* SECTION HEADING */}
+        <div className="section-heading">
           <div>
-
-            <span className="text-[10px] tracking-[2px] text-[#438dcc] font-bold">
-              YOUR LEARNING PATH
-            </span>
-
-            <h2 className="text-3xl font-bold tracking-[-1.5px] mt-2">
-              Browse Chapters
-            </h2>
-
+            <span>YOUR LEARNING PATH</span>
+            <h2>Browse Chapters</h2>
           </div>
 
-          <p className="text-xs text-[#8290a0]">
+          <p>
             {filteredChapters.length}{" "}
-            {filteredChapters.length === 1
-              ? "chapter"
-              : "chapters"}{" "}
-            available
+            {filteredChapters.length === 1 ? "chapter" : "chapters"} available
           </p>
-
         </div>
 
+        {/* CHAPTER CARDS */}
+        <div className="chapters-grid">
+          {filteredChapters.map((chapter) => {
+            const entry = progressMap[chapter.id];
+            const isCompleted = Boolean(entry?.completed);
+            const bestScore = Number(entry?.assessmentScore) || 0;
 
-        {/* CARDS */}
+            return (
+              <article
+                className={`chapter-card ${isCompleted ? "chapter-done" : ""}`}
+                key={chapter.id}
+              >
+                <div className="card-top">
+                  <div className="chapter-icon-wrap">
+                    <div className="chapter-icon-box">
+                      <ChapterIcon id={chapter.id} size={22} />
+                    </div>
+                    <span className="chapter-number">CH {chapter.id}</span>
+                  </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-          {filteredChapters.map((chapter) => (
-
-            <article
-              key={chapter.id}
-              className="bg-white border border-[#dce5ed] rounded-2xl p-6 shadow-[0_10px_30px_rgba(50,90,125,0.06)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(50,90,125,0.10)] transition"
-            >
-
-              <div className="flex items-center justify-between">
-
-                <div className="w-10 h-10 rounded-xl bg-[#e5f4ff] text-[#438dcc] flex items-center justify-center font-bold text-sm">
-                  {chapter.id}
+                  <div className="card-badges">
+                    {isCompleted && (
+                      <span className="status-badge done">✓ Done</span>
+                    )}
+                    {!isCompleted && bestScore > 0 && (
+                      <span className="status-badge score">
+                        {bestScore}/100
+                      </span>
+                    )}
+                    <span className="level">{chapter.level}</span>
+                  </div>
                 </div>
 
-                <span className="px-3 py-1 rounded-md bg-[#f0f7fc] text-[#5796c8] text-[10px] font-semibold">
-                  {chapter.level}
-                </span>
+                <div className="card-line"></div>
 
-              </div>
+                <span className="category-label">{chapter.category}</span>
 
+                <h3>{chapter.title}</h3>
 
-              <div className="h-px bg-[#e5edf3] my-5" />
+                <p>{chapter.description}</p>
 
+                <div className="chapter-info">
+                  <span>◉ {chapter.lessons} Lessons</span>
+                  <span>◷ {chapter.duration}</span>
+                  {bestScore > 0 && (
+                    <span className="chapter-score-meta">
+                      ★ {bestScore}/100 pts
+                    </span>
+                  )}
+                </div>
 
-              <span className="text-[9px] uppercase tracking-[1.5px] text-[#5796c8] font-bold">
-                {chapter.category}
-              </span>
-
-
-              <h3 className="mt-3 text-lg font-bold leading-snug text-[#26364a]">
-                {chapter.title}
-              </h3>
-
-
-              <p className="mt-3 text-sm leading-6 text-[#718295]">
-                {chapter.description}
-              </p>
-
-
-              <div className="flex gap-5 mt-6 text-[11px] text-[#899aaa]">
-
-                <span>
-                  ◉ {chapter.lessons} Lessons
-                </span>
-
-                <span>
-                  ◷ {chapter.duration}
-                </span>
-
-              </div>
-
-              <button
-                type="button"
-                className="start-btn"
-                onClick={() => router.push(`/chapter/${chapter.id}`)}
-              >
-                <span>Start Chapter</span>
-                <b>→</b>
-              </button>
-            </article>
-
-          ))}
-
+                <button
+                  type="button"
+                  className="start-btn"
+                  onClick={() => router.push(`/chapter/${chapter.id}`)}
+                >
+                  <span>
+                    {isCompleted
+                      ? "Review Chapter"
+                      : bestScore > 0
+                      ? "Continue Chapter"
+                      : "Start Chapter"}
+                  </span>
+                  <b>→</b>
+                </button>
+              </article>
+            );
+          })}
         </div>
 
-
-        {/* EMPTY */}
-
+        {/* EMPTY STATE */}
         {filteredChapters.length === 0 && (
+          <div className="empty-state">
+            <div>⌕</div>
 
-          <div className="text-center py-20">
+            <h3>No chapters found</h3>
 
-            <div className="text-3xl text-[#72afe0]">
-              ⌕
-            </div>
-
-            <h3 className="mt-4 text-lg font-bold">
-              No chapters found
-            </h3>
-
-            <p className="mt-2 text-sm text-[#8290a0]">
-              Try searching with a different keyword.
-            </p>
-
+            <p>Try searching with a different keyword.</p>
           </div>
-
         )}
-
       </main>
 
-
       {/* FOOTER */}
-
-      <footer className="border-t border-[#dce5ed] bg-white">
-
-        <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-
-          <div className="flex items-center gap-2">
-
-            <div className="w-7 h-7 rounded-lg bg-[#438dcc] text-white flex items-center justify-center text-xs font-bold">
-              ✦
-            </div>
-
-            <span className="text-sm font-semibold">
-              Promptly
-            </span>
-
-          </div>
-
-          <p className="text-xs text-[#899aaa]">
-            Learn. Experiment. Improve.
-          </p>
-
-        </div>
-
+      <footer className="browse-footer">
+        <span>© 2026 Promptly</span>
+        <span>Learn. Experiment. Improve.</span>
       </footer>
-
-    </main>
+    </div>
   );
 }
